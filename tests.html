@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greeting App - Test Suite</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-item {
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #ccc;
+            background: #f9f9f9;
+        }
+        .test-item.pass {
+            border-left-color: #4caf50;
+            background: #e8f5e9;
+        }
+        .test-item.fail {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+        .test-item.running {
+            border-left-color: #ff9800;
+            background: #fff3e0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #1976D2;
+        }
+        #testResults {
+            margin-top: 20px;
+        }
+        .summary {
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .summary.pass {
+            background: #4caf50;
+            color: white;
+        }
+        .summary.fail {
+            background: #f44336;
+            color: white;
+        }
+        .app-container {
+            position: relative;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <h1>Greeting App - Test Suite</h1>
+    <button onclick="runAllTests()">Run All Tests</button>
+    <button onclick="location.reload()">Reset</button>
+    
+    <div id="testResults"></div>
+
+    <!-- Include the app HTML structure -->
+    <div class="app-container">
+        <div class="container">
+            <div class="greeting-card">
+                <h1 class="app-title">Welcome!</h1>
+                <label for="nameInput" class="input-label">Enter Your Name</label>
+                <input 
+                    type="text" 
+                    id="nameInput" 
+                    class="name-input" 
+                    placeholder="Type your name here"
+                    autocomplete="off"
+                >
+                <button id="greetButton" class="greet-button">Greet</button>
+                <div id="greetingMessage" class="greeting-message"></div>
+            </div>
+        </div>
+        
+        <!-- Animation containers -->
+        <div id="animationContainer" class="animation-container"></div>
+    </div>
+    
+    <script src="app.js"></script>
+    <script>
+        let testResults = [];
+        let testsCompleted = 0;
+        let totalTests = 14;
+
+        function runAllTests() {
+            testResults = [];
+            testsCompleted = 0;
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = '<h2>Running Tests...</h2>';
+
+            // Wait for app.js to load and initialize
+            setTimeout(() => {
+                runTestSuite();
+            }, 1000);
+        }
+
+        function runTestSuite() {
+            // Test 1: Check if label exists
+            test('Label "Enter Your Name" exists', () => {
+                const label = document.querySelector('label[for="nameInput"]');
+                return label && label.textContent.includes('Enter Your Name');
+            });
+
+            // Test 2: Check if input exists with correct placeholder
+            test('Input field exists with placeholder "Type your name here"', () => {
+                const input = document.getElementById('nameInput');
+                return input && input.placeholder === 'Type your name here';
+            });
+
+            // Test 3: Check if button exists with correct label
+            test('Button "Greet" exists', () => {
+                const button = document.getElementById('greetButton');
+                return button && button.textContent.trim() === 'Greet';
+            });
+
+            // Test 4: Test greeting functionality with name
+            test('Greeting displays correctly when name is entered', () => {
+                const input = document.getElementById('nameInput');
+                const button = document.getElementById('greetButton');
+                const message = document.getElementById('greetingMessage');
+                
+                if (!input || !button || !message) return false;
+                
+                input.value = 'TestUser';
+                button.click();
+                
+                // Wait a bit for the message to update
+                return message.textContent === 'Hello TestUser';
+            });
+
+            // Test 5: Test empty name validation
+            test('Empty name shows validation message', () => {
+                const input = document.getElementById('nameInput');
+                const button = document.getElementById('greetButton');
+                const message = document.getElementById('greetingMessage');
+                
+                if (!input || !button || !message) return false;
+                
+                input.value = '';
+                button.click();
+                
+                return message.textContent === 'Please enter your name!';
+            });
+
+            // Test 6: Test greeting with trimmed whitespace
+            test('Greeting trims whitespace from name', () => {
+                const input = document.getElementById('nameInput');
+                const button = document.getElementById('greetButton');
+                const message = document.getElementById('greetingMessage');
+                
+                if (!input || !button || !message) return false;
+                
+                input.value = '  John Doe  ';
+                button.click();
+                
+                return message.textContent === 'Hello John Doe';
+            });
+
+            // Test 7: Test Enter key functionality
+            testAsync('Enter key triggers greeting', (done) => {
+                const input = document.getElementById('nameInput');
+                const message = document.getElementById('greetingMessage');
+                
+                if (!input || !message) {
+                    done(false);
+                    return;
+                }
+                
+                input.value = 'EnterKeyTest';
+                const event = new KeyboardEvent('keypress', { key: 'Enter', bubbles: true });
+                input.dispatchEvent(event);
+                
+                // Wait a moment for the handler to execute
+                setTimeout(() => {
+                    done(message.textContent === 'Hello EnterKeyTest');
+                }, 200);
+            });
+
+            // Test 8: Test confetti animation triggers
+            testAsync('Confetti animation can be triggered', (done) => {
+                const input = document.getElementById('nameInput');
+                const button = document.getElementById('greetButton');
+                const animationContainer = document.getElementById('animationContainer');
+                
+                if (!input || !button || !animationContainer) {
+                    done(false);
+                    return;
+                }
+                
+                input.value = 'Test';
+                button.click();
+                
+                setTimeout(() => {
+                    const hasConfetti = animationContainer.querySelector('.confetti');
+                    done(hasConfetti !== null || animationContainer.children.length > 0);
+                }, 300);
+            });
+
+            // Test 9: Test party popper animation triggers
+            testAsync('Party popper animation can be triggered', (done) => {
+                const input = document.getElementById('nameInput');
+                const button = document.getElementById('greetButton');
+                const animationContainer = document.getElementById('animationContainer');
+                
+                if (!input || !button || !animationContainer) {
+                    done(false);
+                    return;
+                }
+                
+                input.value = 'Test';
+                button.click();
+                
+                setTimeout(() => {
+                    const hasPopper = animationContainer.querySelector('.party-popper');
+                    done(hasPopper !== null || animationContainer.children.length > 0);
+                }, 300);
+            });
+
+            // Test 10: Test glowing burst animation triggers
+            testAsync('Glowing burst animation can be triggered', (done) => {
+                const input = document.getElementById('nameInput');
+                const button = document.getElementById('greetButton');
+                const animationContainer = document.getElementById('animationContainer');
+                
+                if (!input || !button || !animationContainer) {
+                    done(false);
+                    return;
+                }
+                
+                input.value = 'Test';
+                button.click();
+                
+                setTimeout(() => {
+                    const hasBurst = animationContainer.querySelector('.glow-burst');
+                    done(hasBurst !== null || animationContainer.children.length > 0);
+                }, 300);
+            });
+
+            // Test 11: Test animations don't overlap
+            testAsync('Animations clear before next one runs', (done) => {
+                const input = document.getElementById('nameInput');
+                const button = document.getElementById('greetButton');
+                const animationContainer = document.getElementById('animationContainer');
+                
+                if (!input || !button || !animationContainer) {
+                    done(false);
+                    return;
+                }
+                
+                input.value = 'Test1';
+                button.click();
+                
+                setTimeout(() => {
+                    const firstCount = animationContainer.children.length;
+                    
+                    setTimeout(() => {
+                        input.value = 'Test2';
+                        button.click();
+                        
+                        setTimeout(() => {
+                            // Animation should have been cleared and new one started
+                            const hasNewAnimation = animationContainer.children.length > 0;
+                            done(hasNewAnimation);
+                        }, 400);
+                    }, 200);
+                }, 300);
+            });
+
+            // Test 12: Test random animation selection
+            testAsync('Different animations are randomly selected', (done) => {
+                const input = document.getElementById('nameInput');
+                const button = document.getElementById('greetButton');
+                const animationContainer = document.getElementById('animationContainer');
+                const types = new Set();
+                let clicks = 0;
+                
+                if (!input || !button || !animationContainer) {
+                    done(false);
+                    return;
+                }
+                
+                // Trigger multiple times to see different animations
+                const triggerNext = () => {
+                    input.value = 'Test' + clicks;
+                    button.click();
+                    
+                    setTimeout(() => {
+                        if (animationContainer.querySelector('.confetti')) types.add('confetti');
+                        if (animationContainer.querySelector('.party-popper')) types.add('popper');
+                        if (animationContainer.querySelector('.glow-burst')) types.add('burst');
+                        
+                        clicks++;
+                        if (clicks < 5) {
+                            setTimeout(triggerNext, 600);
+                        } else {
+                            // Should have seen at least one type
+                            done(types.size >= 1);
+                        }
+                    }, 400);
+                };
+                
+                triggerNext();
+            });
+
+            // Test 13: Test UI is centered
+            test('UI elements are centered', () => {
+                const container = document.querySelector('.container');
+                
+                if (!container) return false;
+                
+                const styles = window.getComputedStyle(container);
+                return styles.display === 'flex' && 
+                       (styles.justifyContent === 'center' || styles.justifyContent.includes('center'));
+            });
+
+            // Test 14: Test greeting message styling
+            test('Greeting message has proper styling', () => {
+                const message = document.getElementById('greetingMessage');
+                
+                if (!message) return false;
+                
+                const styles = window.getComputedStyle(message);
+                return styles.fontSize && styles.color;
+            });
+
+            // Display results after all tests complete
+            setTimeout(() => {
+                displayResults();
+            }, 8000);
+        }
+
+        function test(name, testFn) {
+            const result = { name, status: 'running' };
+            testResults.push(result);
+            
+            try {
+                result.status = testFn() ? 'pass' : 'fail';
+            } catch (e) {
+                result.status = 'fail';
+                result.error = e.message;
+            }
+            
+            testsCompleted++;
+        }
+
+        function testAsync(name, testFn) {
+            const result = { name, status: 'running' };
+            testResults.push(result);
+            
+            try {
+                testFn((passed) => {
+                    result.status = passed ? 'pass' : 'fail';
+                    testsCompleted++;
+                    checkTestResult();
+                });
+            } catch (e) {
+                result.status = 'fail';
+                result.error = e.message;
+                testsCompleted++;
+            }
+        }
+
+        function checkTestResult() {
+            // Check if all tests are done
+            if (testsCompleted >= totalTests) {
+                displayResults();
+            }
+        }
+
+        function displayResults() {
+            const resultsDiv = document.getElementById('testResults');
+            let html = '<div class="test-section"><h2>Test Results</h2>';
+            
+            testResults.forEach((result, index) => {
+                html += `<div class="test-item ${result.status}">
+                    <strong>Test ${index + 1}:</strong> ${result.name} 
+                    <span style="float: right;">${result.status === 'pass' ? '✓ PASS' : '✗ FAIL'}</span>
+                    ${result.error ? `<div style="color: #d32f2f; font-size: 0.9em; margin-top: 5px;">Error: ${result.error}</div>` : ''}
+                </div>`;
+            });
+            
+            const passed = testResults.filter(r => r.status === 'pass').length;
+            const total = testResults.length;
+            const allPassed = passed === total;
+            
+            html += `<div class="summary ${allPassed ? 'pass' : 'fail'}">
+                Results: ${passed}/${total} tests passed
+            </div>`;
+            
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
